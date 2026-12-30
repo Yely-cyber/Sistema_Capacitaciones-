@@ -1,0 +1,403 @@
+{
+  "info": {
+    "name": "SISCAP - Autenticación y control de acceso (ST-1.2, ST-3.1)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Evidencia de SS-26 y SS-37. Requiere el backend corriendo y el seed cargado (npm run seed)."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "password",
+      "value": "Siscap2026!"
+    },
+    {
+      "key": "token_coordinador",
+      "value": ""
+    },
+    {
+      "key": "token_instructor",
+      "value": ""
+    },
+    {
+      "key": "token_serenazgo",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login coordinador (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test('Devuelve access_token y usuario', () => { pm.expect(r.access_token).to.be.a('string'); pm.expect(r.usuario).to.have.keys('nombres','rol'); });",
+              "const p = JSON.parse(atob(r.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));",
+              "pm.test('Token con sub, dni, rol y exp', () => { pm.expect(p).to.include.keys('sub','dni','rol','exp'); });",
+              "pm.collectionVariables.set('token_coordinador', r.access_token);",
+              "pm.test('Rol COORDINADOR', () => pm.expect(pm.response.json().usuario.rol).to.eql('COORDINADOR'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dni\": \"70000001\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "02 Login instructor (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test('Devuelve access_token y usuario', () => { pm.expect(r.access_token).to.be.a('string'); pm.expect(r.usuario).to.have.keys('nombres','rol'); });",
+              "const p = JSON.parse(atob(r.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));",
+              "pm.test('Token con sub, dni, rol y exp', () => { pm.expect(p).to.include.keys('sub','dni','rol','exp'); });",
+              "pm.collectionVariables.set('token_instructor', r.access_token);",
+              "pm.test('Rol INSTRUCTOR', () => pm.expect(pm.response.json().usuario.rol).to.eql('INSTRUCTOR'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dni\": \"70000002\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "03 Login serenazgo (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test('Devuelve access_token y usuario', () => { pm.expect(r.access_token).to.be.a('string'); pm.expect(r.usuario).to.have.keys('nombres','rol'); });",
+              "const p = JSON.parse(atob(r.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));",
+              "pm.test('Token con sub, dni, rol y exp', () => { pm.expect(p).to.include.keys('sub','dni','rol','exp'); });",
+              "pm.collectionVariables.set('token_serenazgo', r.access_token);",
+              "pm.test('Rol PARTICIPANTE', () => pm.expect(pm.response.json().usuario.rol).to.eql('PARTICIPANTE'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dni\": \"70000003\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "04 DNI con formato inválido (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dni\": \"123\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "05 Contraseña incorrecta (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dni\": \"70000001\",\n  \"password\": \"incorrecta\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "06 Cuenta desactivada (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 Forbidden', () => pm.response.to.have.status(403));",
+              "pm.test('Mensaje de cuenta desactivada', () => pm.expect(pm.response.json().message).to.eql('Cuenta desactivada, contacte a su coordinador'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dni\": \"70000004\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "07 Perfil sin token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));",
+              "pm.test('Mensaje uniforme', () => pm.expect(pm.response.json().message).to.eql('Sesión no válida o expirada'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/perfil",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "perfil"
+          ]
+        }
+      }
+    },
+    {
+      "name": "08 Perfil con token alterado (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_coordinador}}x"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/perfil",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "perfil"
+          ]
+        }
+      }
+    },
+    {
+      "name": "09 Perfil del coordinador (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const u = pm.response.json();",
+              "pm.test('Datos del token sin contraseña', () => { pm.expect(u).to.have.keys('id','dni','nombres','rol'); pm.expect(u.rol).to.eql('COORDINADOR'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_coordinador}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/perfil",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "perfil"
+          ]
+        }
+      }
+    },
+    {
+      "name": "10 Perfil del serenazgo (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Rol PARTICIPANTE', () => pm.expect(pm.response.json().rol).to.eql('PARTICIPANTE'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_serenazgo}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/perfil",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "perfil"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Necesario para conectarse a la API de SISCAP -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="siscap_sistema_capacitaciones"
+        android:label="SISCAP"
+        android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

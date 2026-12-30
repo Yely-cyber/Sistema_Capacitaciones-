@@ -1,0 +1,1988 @@
+{
+  "info": {
+    "name": "SISCAP - HU-02 Usuarios y entidades aliadas (ST-2.3, ST-3.4)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Evidencia de SS-34 (ST-2.3) y SS-41 (ST-3.4): cada endpoint se prueba sin token (401), con instructor y serenazgo (403) y con el coordinador. Requiere el backend corriendo y el seed cargado. Ejecutar la colección completa en orden con el Runner."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "password",
+      "value": "Siscap2026!"
+    },
+    {
+      "key": "token_coordinador",
+      "value": ""
+    },
+    {
+      "key": "token_instructor",
+      "value": ""
+    },
+    {
+      "key": "token_serenazgo",
+      "value": ""
+    },
+    {
+      "key": "idEntidad",
+      "value": ""
+    },
+    {
+      "key": "idUsuario",
+      "value": ""
+    },
+    {
+      "key": "idCoordinador",
+      "value": ""
+    },
+    {
+      "key": "dniNuevo",
+      "value": ""
+    },
+    {
+      "key": "entidadNueva",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0 Preparación",
+      "item": [
+        {
+          "name": "Login coordinador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_coordinador', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"70000001\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login instructor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_instructor', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"70000002\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login serenazgo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_serenazgo', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"70000003\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1 Entidades aliadas",
+      "item": [
+        {
+          "name": "GET /entidades-aliadas",
+          "item": [
+            {
+              "name": "GET /entidades-aliadas · sin token (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET /entidades-aliadas · instructor (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_instructor}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET /entidades-aliadas · serenazgo (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_serenazgo}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET /entidades-aliadas · coordinador (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                      "pm.test('Sin contraseña ni hash en la respuesta', () => pm.expect(pm.response.text()).to.not.match(/password/i));",
+                      "pm.test('Incluye cantidad de instructores', () => pm.expect(pm.response.json()[0]).to.have.property('instructores'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_coordinador}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /entidades-aliadas",
+          "item": [
+            {
+              "name": "POST /entidades-aliadas · sin token (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('entidadNueva')) {",
+                      "  pm.collectionVariables.set('entidadNueva', 'Entidad Postman ' + Date.now());",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"{{entidadNueva}}\",\n  \"tipo\": \"OTRA\",\n  \"contacto\": \"postman@siscap.test\"\n}"
+                }
+              }
+            },
+            {
+              "name": "POST /entidades-aliadas · instructor (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('entidadNueva')) {",
+                      "  pm.collectionVariables.set('entidadNueva', 'Entidad Postman ' + Date.now());",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_instructor}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"{{entidadNueva}}\",\n  \"tipo\": \"OTRA\",\n  \"contacto\": \"postman@siscap.test\"\n}"
+                }
+              }
+            },
+            {
+              "name": "POST /entidades-aliadas · serenazgo (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('entidadNueva')) {",
+                      "  pm.collectionVariables.set('entidadNueva', 'Entidad Postman ' + Date.now());",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_serenazgo}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"{{entidadNueva}}\",\n  \"tipo\": \"OTRA\",\n  \"contacto\": \"postman@siscap.test\"\n}"
+                }
+              }
+            },
+            {
+              "name": "POST /entidades-aliadas · coordinador (201)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('201 OK', () => pm.response.to.have.status(201));",
+                      "pm.test('Sin contraseña ni hash en la respuesta', () => pm.expect(pm.response.text()).to.not.match(/password/i));",
+                      "pm.collectionVariables.set('idEntidad', pm.response.json().id);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('entidadNueva')) {",
+                      "  pm.collectionVariables.set('entidadNueva', 'Entidad Postman ' + Date.now());",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_coordinador}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"{{entidadNueva}}\",\n  \"tipo\": \"OTRA\",\n  \"contacto\": \"postman@siscap.test\"\n}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /entidades-aliadas · nombre duplicado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('Mensaje de duplicado', () => pm.expect(pm.response.json().message).to.eql('Ya existe una entidad aliada con ese nombre'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_coordinador}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-aliadas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-aliadas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"{{entidadNueva}}\",\n  \"tipo\": \"OTRA\",\n  \"contacto\": \"postman@siscap.test\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /entidades-aliadas/:id",
+          "item": [
+            {
+              "name": "PATCH /entidades-aliadas/:id · sin token (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas/{{idEntidad}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas",
+                    "{{idEntidad}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"contacto\": \"(084) 000-111\"\n}"
+                }
+              }
+            },
+            {
+              "name": "PATCH /entidades-aliadas/:id · instructor (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_instructor}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas/{{idEntidad}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas",
+                    "{{idEntidad}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"contacto\": \"(084) 000-111\"\n}"
+                }
+              }
+            },
+            {
+              "name": "PATCH /entidades-aliadas/:id · serenazgo (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_serenazgo}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas/{{idEntidad}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas",
+                    "{{idEntidad}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"contacto\": \"(084) 000-111\"\n}"
+                }
+              }
+            },
+            {
+              "name": "PATCH /entidades-aliadas/:id · coordinador (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                      "pm.test('Sin contraseña ni hash en la respuesta', () => pm.expect(pm.response.text()).to.not.match(/password/i));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_coordinador}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas/{{idEntidad}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas",
+                    "{{idEntidad}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"contacto\": \"(084) 000-111\"\n}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /entidades-aliadas/:id/estado",
+          "item": [
+            {
+              "name": "PATCH /entidades-aliadas/:id/estado · sin token (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas/{{idEntidad}}/estado",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas",
+                    "{{idEntidad}}",
+                    "estado"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"activo\": true\n}"
+                }
+              }
+            },
+            {
+              "name": "PATCH /entidades-aliadas/:id/estado · instructor (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_instructor}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas/{{idEntidad}}/estado",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas",
+                    "{{idEntidad}}",
+                    "estado"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"activo\": true\n}"
+                }
+              }
+            },
+            {
+              "name": "PATCH /entidades-aliadas/:id/estado · serenazgo (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_serenazgo}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas/{{idEntidad}}/estado",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas",
+                    "{{idEntidad}}",
+                    "estado"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"activo\": true\n}"
+                }
+              }
+            },
+            {
+              "name": "PATCH /entidades-aliadas/:id/estado · coordinador (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                      "pm.test('Sin contraseña ni hash en la respuesta', () => pm.expect(pm.response.text()).to.not.match(/password/i));",
+                      "pm.test('Entidad activa', () => pm.expect(pm.response.json().activo).to.eql(true));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_coordinador}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/entidades-aliadas/{{idEntidad}}/estado",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "entidades-aliadas",
+                    "{{idEntidad}}",
+                    "estado"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"activo\": true\n}"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 Usuarios",
+      "item": [
+        {
+          "name": "GET /usuarios",
+          "item": [
+            {
+              "name": "GET /usuarios · sin token (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios?rol=PARTICIPANTE&activo=true&buscar=&pagina=1&porPagina=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios"
+                  ],
+                  "query": [
+                    {
+                      "key": "rol",
+                      "value": "PARTICIPANTE"
+                    },
+                    {
+                      "key": "activo",
+                      "value": "true"
+                    },
+                    {
+                      "key": "buscar",
+                      "value": ""
+                    },
+                    {
+                      "key": "pagina",
+                      "value": "1"
+                    },
+                    {
+                      "key": "porPagina",
+                      "value": "10"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET /usuarios · instructor (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_instructor}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios?rol=PARTICIPANTE&activo=true&buscar=&pagina=1&porPagina=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios"
+                  ],
+                  "query": [
+                    {
+                      "key": "rol",
+                      "value": "PARTICIPANTE"
+                    },
+                    {
+                      "key": "activo",
+                      "value": "true"
+                    },
+                    {
+                      "key": "buscar",
+                      "value": ""
+                    },
+                    {
+                      "key": "pagina",
+                      "value": "1"
+                    },
+                    {
+                      "key": "porPagina",
+                      "value": "10"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET /usuarios · serenazgo (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_serenazgo}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios?rol=PARTICIPANTE&activo=true&buscar=&pagina=1&porPagina=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios"
+                  ],
+                  "query": [
+                    {
+                      "key": "rol",
+                      "value": "PARTICIPANTE"
+                    },
+                    {
+                      "key": "activo",
+                      "value": "true"
+                    },
+                    {
+                      "key": "buscar",
+                      "value": ""
+                    },
+                    {
+                      "key": "pagina",
+                      "value": "1"
+                    },
+                    {
+                      "key": "porPagina",
+                      "value": "10"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET /usuarios · coordinador (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                      "pm.test('Sin contraseña ni hash en la respuesta', () => pm.expect(pm.response.text()).to.not.match(/password/i));",
+                      "const r = pm.response.json();",
+                      "pm.test('Paginado con resumen', () => { pm.expect(r).to.have.keys('datos','total','pagina','porPagina','resumen'); });",
+                      "pm.test('Solo serenazgos activos', () => r.datos.forEach(u => { pm.expect(u.rol).to.eql('PARTICIPANTE'); pm.expect(u.activo).to.eql(true); }));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_coordinador}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios?rol=PARTICIPANTE&activo=true&buscar=&pagina=1&porPagina=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios"
+                  ],
+                  "query": [
+                    {
+                      "key": "rol",
+                      "value": "PARTICIPANTE"
+                    },
+                    {
+                      "key": "activo",
+                      "value": "true"
+                    },
+                    {
+                      "key": "buscar",
+                      "value": ""
+                    },
+                    {
+                      "key": "pagina",
+                      "value": "1"
+                    },
+                    {
+                      "key": "porPagina",
+                      "value": "10"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /usuarios",
+          "item": [
+            {
+              "name": "POST /usuarios · sin token (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('dniNuevo')) {",
+                      "  pm.collectionVariables.set('dniNuevo', '79' + String(Math.floor(Math.random() * 1e6)).padStart(6, '0'));",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"dni\": \"{{dniNuevo}}\",\n  \"nombres\": \"Instructor\",\n  \"apellidos\": \"Postman Demo\",\n  \"rol\": \"INSTRUCTOR\",\n  \"password\": \"Inicial2026!\",\n  \"entidadAliadaId\": \"{{idEntidad}}\"\n}"
+                }
+              }
+            },
+            {
+              "name": "POST /usuarios · instructor (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('dniNuevo')) {",
+                      "  pm.collectionVariables.set('dniNuevo', '79' + String(Math.floor(Math.random() * 1e6)).padStart(6, '0'));",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_instructor}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"dni\": \"{{dniNuevo}}\",\n  \"nombres\": \"Instructor\",\n  \"apellidos\": \"Postman Demo\",\n  \"rol\": \"INSTRUCTOR\",\n  \"password\": \"Inicial2026!\",\n  \"entidadAliadaId\": \"{{idEntidad}}\"\n}"
+                }
+              }
+            },
+            {
+              "name": "POST /usuarios · serenazgo (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('dniNuevo')) {",
+                      "  pm.collectionVariables.set('dniNuevo', '79' + String(Math.floor(Math.random() * 1e6)).padStart(6, '0'));",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_serenazgo}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"dni\": \"{{dniNuevo}}\",\n  \"nombres\": \"Instructor\",\n  \"apellidos\": \"Postman Demo\",\n  \"rol\": \"INSTRUCTOR\",\n  \"password\": \"Inicial2026!\",\n  \"entidadAliadaId\": \"{{idEntidad}}\"\n}"
+                }
+              }
+            },
+            {
+              "name": "POST /usuarios · coordinador (201)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('201 OK', () => pm.response.to.have.status(201));",
+                      "pm.test('Sin contraseña ni hash en la respuesta', () => pm.expect(pm.response.text()).to.not.match(/password/i));",
+                      "pm.collectionVariables.set('idUsuario', pm.response.json().id);",
+                      "pm.test('Con su entidad aliada', () => pm.expect(pm.response.json().entidadAliada).to.not.eql(null));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('dniNuevo')) {",
+                      "  pm.collectionVariables.set('dniNuevo', '79' + String(Math.floor(Math.random() * 1e6)).padStart(6, '0'));",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_coordinador}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"dni\": \"{{dniNuevo}}\",\n  \"nombres\": \"Instructor\",\n  \"apellidos\": \"Postman Demo\",\n  \"rol\": \"INSTRUCTOR\",\n  \"password\": \"Inicial2026!\",\n  \"entidadAliadaId\": \"{{idEntidad}}\"\n}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /usuarios · DNI duplicado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('Mensaje de DNI duplicado', () => pm.expect(pm.response.json().message).to.eql('El DNI ya está registrado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_coordinador}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"70000003\",\n  \"nombres\": \"Otro\",\n  \"apellidos\": \"Duplicado\",\n  \"rol\": \"PARTICIPANTE\",\n  \"password\": \"Inicial2026!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /usuarios · instructor sin entidad (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_coordinador}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"79000000\",\n  \"nombres\": \"Sin\",\n  \"apellidos\": \"Entidad\",\n  \"rol\": \"INSTRUCTOR\",\n  \"password\": \"Inicial2026!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /usuarios/:id",
+          "item": [
+            {
+              "name": "GET /usuarios/:id · sin token (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios/{{idUsuario}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "{{idUsuario}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET /usuarios/:id · instructor (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_instructor}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios/{{idUsuario}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "{{idUsuario}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET /usuarios/:id · serenazgo (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_serenazgo}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios/{{idUsuario}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "{{idUsuario}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET /usuarios/:id · coordinador (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                      "pm.test('Sin contraseña ni hash en la respuesta', () => pm.expect(pm.response.text()).to.not.match(/password/i));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_coordinador}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios/{{idUsuario}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "{{idUsuario}}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /usuarios/:id",
+          "item": [
+            {
+              "name": "PATCH /usuarios/:id · sin token (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios/{{idUsuario}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "{{idUsuario}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombres\": \"Instructor Editado\"\n}"
+                }
+              }
+            },
+            {
+              "name": "PATCH /usuarios/:id · instructor (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_instructor}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios/{{idUsuario}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "{{idUsuario}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombres\": \"Instructor Editado\"\n}"
+                }
+              }
+            },
+            {
+              "name": "PATCH /usuarios/:id · serenazgo (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_serenazgo}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios/{{idUsuario}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "{{idUsuario}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombres\": \"Instructor Editado\"\n}"
+                }
+              }
+            },
+            {
+              "name": "PATCH /usuarios/:id · coordinador (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                      "pm.test('Sin contraseña ni hash en la respuesta', () => pm.expect(pm.response.text()).to.not.match(/password/i));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_coordinador}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios/{{idUsuario}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "{{idUsuario}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombres\": \"Instructor Editado\"\n}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /usuarios/:id/estado",
+          "item": [
+            {
+              "name": "PATCH /usuarios/:id/estado · sin token (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios/{{idUsuario}}/estado",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "{{idUsuario}}",
+                    "estado"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"activo\": false\n}"
+                }
+              }
+            },
+            {
+              "name": "PATCH /usuarios/:id/estado · instructor (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_instructor}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios/{{idUsuario}}/estado",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "{{idUsuario}}",
+                    "estado"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"activo\": false\n}"
+                }
+              }
+            },
+            {
+              "name": "PATCH /usuarios/:id/estado · serenazgo (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_serenazgo}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios/{{idUsuario}}/estado",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "{{idUsuario}}",
+                    "estado"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"activo\": false\n}"
+                }
+              }
+            },
+            {
+              "name": "PATCH /usuarios/:id/estado · coordinador (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                      "pm.test('Sin contraseña ni hash en la respuesta', () => pm.expect(pm.response.text()).to.not.match(/password/i));",
+                      "pm.test('Cuenta desactivada', () => pm.expect(pm.response.json().activo).to.eql(false));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_coordinador}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios/{{idUsuario}}/estado",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "{{idUsuario}}",
+                    "estado"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"activo\": false\n}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login de la cuenta desactivada (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"{{dniNuevo}}\",\n  \"password\": \"Inicial2026!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Perfil del coordinador (obtiene su id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('idCoordinador', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_coordinador}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/perfil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "perfil"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Coordinador se desactiva a sí mismo (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje de autoprotección', () => pm.expect(pm.response.json().message).to.eql('No puedes desactivar tu propia cuenta'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_coordinador}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{idCoordinador}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idCoordinador}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
